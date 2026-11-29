@@ -72,6 +72,10 @@ CURSO_MAP = {
     "MARKETING": "Marketing", "MEDVET": "Medicina Veterinária", "NUTRI": "Nutrição",
     "ODON": "Odontologia", "PEDAGOGIA": "Pedagogia", "PSICOLOGIA": "Psicologia",
     "PUBLI": "Publicidade e Propaganda",
+    # siglas usadas nas campanhas 2027_01
+    "CIVIL": "Eng. Civil", "MECANICA": "Eng. Mecânica", "PROD": "Eng. de Produção",
+    "SOFTWARE": "Eng. de Software", "CONTABEIS": "Ciências Contábeis",
+    "FISIO": "Fisioterapia", "FARM": "Farmácia",
 }
 
 # ───────────────────────── HELPERS ─────────────────────────

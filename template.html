@@ -723,7 +723,7 @@ function renderMeta(){
   const buckets=agg.map(x=>x[key]);
   const labels=buckets.map(labFn);
   const presData=buckets.map(b=>presMap[b]||0), eadData=buckets.map(b=>eadMap[b]||0);
-  const spArr=agg.map(x=>x.sp), cplArr=agg.map(x=>x.ld?x.sp/x.ld:0);
+  const spArr=agg.map(x=>x.sp), cplArr=agg.map(x=>x.ld?x.sp/x.ld:null);
   const dense=(vw==='dia');
   let barSets;
   if(state.modal==='todos'){
@@ -749,11 +749,11 @@ function renderMeta(){
         }
         return v>0?intf(v):'';
       }},
-      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?c.dataset.label+': '+intf(c.raw):c.dataset.label+': '+money(c.raw)}}},
+      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?c.dataset.label+': '+intf(c.raw):c.dataset.label+': '+(c.raw==null?'—':money(c.raw))}}},
     scales:{x:{stacked:true,grid:{display:false},ticks:{color:p.muted,font:{size:dense?8:9},maxRotation:0,autoSkip:true,maxTicksLimit:dense?12:13}},
       yL:{stacked:true,position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Leads',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
 
   const mp=sum(pres,'sp'),me=sum(ead.filter(r=>r.m==='EAD'),'sp'),ms=sum(semi,'sp');
   donut('chMetaModal',['Presencial','EAD','Semi'],[mp,me,ms],[p.metaBar,p.ead,p.semi],v=>money(v));
@@ -902,11 +902,11 @@ function renderGoogle(){
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{position:'bottom',labels:{color:p.muted,boxWidth:9,padding:10}},
       datalabels:{display:lblDisplay(true),color:p.text,font:lblFont(),anchor:'end',align:'top',offset:1,formatter:(v,ctx)=>ctx.dataset.label==='Conversões'&&v>0?intf(v):''},
-      tooltip:{callbacks:{label:c=>c.dataset.label==='Conversões'?'Conversões: '+intf(c.raw):c.dataset.label+': '+money(c.raw)}}},
+      tooltip:{callbacks:{label:c=>c.dataset.label==='Conversões'?'Conversões: '+intf(c.raw):c.dataset.label+': '+(c.raw==null?'—':money(c.raw))}}},
     scales:{x:{grid:{display:false},ticks:{color:p.muted,font:{size:8},maxTicksLimit:12}},
       yL:{position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Conversões',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
   const agg={};rows.forEach(r=>{const k=r.c+'||'+r.ch;(agg[k]=agg[k]||{c:r.c,ch:r.ch,sp:0,cv:0,ck:0});agg[k].sp+=r.sp;agg[k].cv+=r.cv;agg[k].ck+=r.ck;});
   const list=Object.values(agg).map(a=>({...a,cpl:a.cv?a.sp/a.cv:0})).sort((a,b)=>b.sp-a.sp);
   document.getElementById('gCampsBody').innerHTML=list.length?list.map(a=>`<tr><td>${a.c}</td><td><span class="badge b-brand">${a.ch}</span></td><td class="num">${money(a.sp)}</td><td class="num">${intf(a.cv)}</td><td class="num">${money(a.cpl)}</td><td class="num">${intf(a.ck)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem dados no período</td></tr>';
@@ -977,16 +977,16 @@ function renderTiktok(){
   draw('chTt',{data:{labels:agg.map(x=>labFn(x[key])),datasets:[
     {type:'bar',label:'Seguidores',data:agg.map(x=>x.fw),backgroundColor:p.pk,borderRadius:dense?2:4,yAxisID:'yL',order:3},
     {type:'line',label:'Investimento',data:agg.map(x=>x.sp),borderColor:INV,backgroundColor:INV,yAxisID:'yI',tension:.3,pointRadius:dense?0:3,borderWidth:2,order:2},
-    {type:'line',label:'Custo/seguidor',data:agg.map(x=>x.fw?x.sp/x.fw:0),borderColor:p.cpl,borderDash:[5,3],yAxisID:'yC',tension:.3,pointRadius:dense?0:3,borderWidth:2,order:1},
+    {type:'line',label:'Custo/seguidor',data:agg.map(x=>x.fw?x.sp/x.fw:null),borderColor:p.cpl,borderDash:[5,3],yAxisID:'yC',tension:.3,pointRadius:dense?0:3,borderWidth:2,order:1},
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{position:'bottom',labels:{color:p.muted,boxWidth:9,padding:10}},
       datalabels:{display:lblDisplay(dense),color:p.text,font:lblFont(),anchor:'end',align:'top',offset:1,formatter:(v,ctx)=>ctx.dataset.type==='bar'&&v>0?intf(v):''},
-      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?'Seguidores: '+intf(c.raw):c.dataset.label+': '+(c.dataset.label==='Custo/seguidor'?money2(c.raw):money(c.raw)),
+      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?'Seguidores: '+intf(c.raw):c.dataset.label+': '+(c.dataset.label==='Custo/seguidor'?(c.raw==null?'—':money2(c.raw)):(c.raw==null?'—':money(c.raw))),
         afterBody:items=>{const x=agg[items[0].dataIndex];return['Curtidas: '+intf(x.lk),'Views: '+intf(x.vv),'Hook rate: '+fmt(pct(x.v2,x.im),1)+'%'];}}}},
     scales:{x:{grid:{display:false},ticks:{color:p.muted,font:{size:dense?8:9},maxRotation:0,autoSkip:true,maxTicksLimit:dense?12:13}},
       yL:{position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Seguidores',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
 
   const retL=['Views','2s','25%','50%','75%','100%'],retV=[m.vv,m.v2,m.p25,m.p50,m.p75,m.p100];
   draw('chTtRet',{type:'bar',data:{labels:retL,datasets:[{label:'Retenção',data:retV.map(v=>pct(v,m.vv)),backgroundColor:retL.map((_,i)=>i===0?p.accent:p.cy),borderRadius:5}]},
@@ -1054,15 +1054,15 @@ function renderHistMeta(){
   draw('chHmMain',{data:{labels,datasets:[
     {type:'bar',label:'Leads',data:m.map(x=>x.ld),backgroundColor:p.metaBar,borderRadius:4,yAxisID:'yL',order:3},
     {type:'line',label:'Investimento',data:m.map(x=>x.sp),borderColor:INV,backgroundColor:INV,yAxisID:'yI',tension:.3,pointRadius:3,borderWidth:2,order:2},
-    {type:'line',label:'CPL',data:m.map(x=>x.ld?x.sp/x.ld:0),borderColor:p.cpl,borderDash:[5,3],yAxisID:'yC',tension:.3,pointRadius:3,borderWidth:2,order:1},
+    {type:'line',label:'CPL',data:m.map(x=>x.ld?x.sp/x.ld:null),borderColor:p.cpl,borderDash:[5,3],yAxisID:'yC',tension:.3,pointRadius:3,borderWidth:2,order:1},
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{position:'bottom',labels:{color:p.muted,boxWidth:9,padding:10}},
       datalabels:{display:lblDisplay(false),color:p.text,font:lblFont(),anchor:'end',align:'top',offset:1,formatter:(v,ctx)=>ctx.dataset.label==='Leads'&&v>0?intf(v):''},
-      tooltip:{callbacks:{label:c=>c.dataset.label==='Leads'?'Leads: '+intf(c.raw):c.dataset.label+': '+money(c.raw)}}},
+      tooltip:{callbacks:{label:c=>c.dataset.label==='Leads'?'Leads: '+intf(c.raw):c.dataset.label+': '+(c.raw==null?'—':money(c.raw))}}},
     scales:{x:{grid:{display:false},ticks:{color:p.muted,font:{size:10}}},
       yL:{position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Leads',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
   miniBar('chHmCPM',labels,m.map(x=>x.im?x.sp/x.im*1000:0),p.metaBar,v=>money(v));
   miniBar('chHmCTR',labels,m.map(x=>x.im?x.ck/x.im*100:0),p.gold,v=>fmt(v,2)+'%');
   document.getElementById('hmTable').innerHTML=m.slice().reverse().map(x=>{
@@ -1086,11 +1086,11 @@ function renderHistGoogle(){
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{position:'bottom',labels:{color:p.muted,boxWidth:9,padding:10}},
       datalabels:{display:lblDisplay(false),color:p.text,font:lblFont(),anchor:'end',align:'top',offset:1,formatter:(v,ctx)=>ctx.dataset.label==='Conversões'&&v>0?intf(v):''},
-      tooltip:{callbacks:{label:c=>c.dataset.label==='Conversões'?'Conversões: '+intf(c.raw):c.dataset.label+': '+money(c.raw)}}},
+      tooltip:{callbacks:{label:c=>c.dataset.label==='Conversões'?'Conversões: '+intf(c.raw):c.dataset.label+': '+(c.raw==null?'—':money(c.raw))}}},
     scales:{x:{grid:{display:false},ticks:{color:p.muted,font:{size:10}}},
       yL:{position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Conversões',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
   miniBar('chHgCPC',labels,m.map(x=>x.ck?x.sp/x.ck:0),p.googleBar,v=>money(v));
   miniBar('chHgCTR',labels,m.map(x=>x.im?x.ck/x.im*100:0),p.gold,v=>fmt(v,2)+'%');
   document.getElementById('hgTable').innerHTML=m.slice().reverse().map(x=>{
@@ -1144,7 +1144,7 @@ function consolidado(ids,meta,goog,kws,view,cmpMap){
   const ldData=pts.map(k=>(mMap[k]||{}).ld||0);
   const cvData=pts.map(k=>(gMap[k]||{}).cv||0);
   const spData=pts.map(k=>((mMap[k]||{}).sp||0)+((gMap[k]||{}).sp||0));
-  const cplData=pts.map((k,i)=>{const r=ldData[i]+cvData[i];return r?spData[i]/r:0;});
+  const cplData=pts.map((k,i)=>{const r=ldData[i]+cvData[i];return r?spData[i]/r:null;});
   // comparação com o mesmo mês do ano anterior (só no modo mensal)
   const usarCmp = mes && cmpMap;
   const cmpData = usarCmp ? pts.map(k=>{
@@ -1168,11 +1168,11 @@ function consolidado(ids,meta,goog,kws,view,cmpMap){
         if(ctx.dataset.label==='Conversões (Google)'){const t=(ldData[ctx.dataIndex]||0)+(cvData[ctx.dataIndex]||0);return t>0?intf(t):'';}
         return '';
       }},
-      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?c.dataset.label+': '+intf(c.raw):(c.dataset.label==='Investimento'?'Investimento: '+money(c.raw):'CPL: '+money(c.raw))}}},
+      tooltip:{callbacks:{label:c=>c.dataset.type==='bar'?c.dataset.label+': '+intf(c.raw):(c.dataset.label==='Investimento'?'Investimento: '+(c.raw==null?'—':money(c.raw)):'CPL: '+(c.raw==null?'—':money(c.raw)))}}},
     scales:{x:{stacked:true,grid:{display:false},ticks:{color:p.muted,font:{size:mes?10:8},maxTicksLimit:12}},
       yL:{stacked:true,position:'left',grace:'12%',grid:{color:p.border},ticks:{color:p.muted,font:{size:9}},title:{display:true,text:'Resultados',color:p.muted,font:{size:9}}},
       yI:{position:'right',beginAtZero:true,grid:{display:false},ticks:{color:p.muted,font:{size:9},callback:v=>money(v)}},
-      yC:{position:'right',display:false}}}});
+      yC:{position:'right',display:false,beginAtZero:true,grace:'10%'}}}});
 
   const camps={};
   meta.forEach(r=>{const k=r.c;(camps[k]=camps[k]||{c:k,ch:'Meta',sp:0,res:0,ck:0});camps[k].sp+=r.sp;camps[k].res+=r.ld;camps[k].ck+=r.ck;});
